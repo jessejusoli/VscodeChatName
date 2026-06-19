@@ -8,15 +8,15 @@ Use this skill when adding support for a new AI chat provider.
 2. Record the exact command id and expected argument shape.
 3. Add a sample `chatNameManager.providerCommands` configuration to docs.
 4. Add unit tests for any pure adapter logic.
-5. Do not edit provider private storage.
+5. Do not edit provider private storage unless this is the documented Codex local storage exception.
 
 ## Codex exception
 
-Codex local sessions have a separate observed index file at `~/.codex/session_index.jsonl`. This integration may update `thread_name` only when:
+Codex local sessions have an observed index file at `~/.codex/session_index.jsonl` and an observed VS Code sidebar source at `~/.codex/state_5.sqlite`. This integration may update `thread_name` and `threads.title` only when:
 
-- the target id exists in the index,
+- the target id exists in the target storage,
 - a backup is created first,
-- unknown fields are preserved,
+- JSONL unknown fields are preserved,
 - transcript `.jsonl` files are not modified,
 - the user explicitly chooses write-back or enables the write setting.
 

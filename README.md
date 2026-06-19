@@ -8,14 +8,16 @@ VS Code does not expose a stable public API for renaming chat sessions owned by 
 
 1. Local alias registry stored in VS Code `globalState`.
 2. Optional provider adapters configured by command id when a provider exposes a supported rename command.
+3. Codex-specific guarded writes to local Codex storage when explicitly requested.
 
-The extension never edits VS Code internal databases or another extension's private storage.
+The extension never edits VS Code workbench databases. Codex storage writes are opt-in and create backups first.
 
 ## Commands
 
 - `Chat Name Manager: Rename AI Chat`
 - `Chat Name Manager: Rename Codex Session`
 - `Chat Name Manager: Import Codex Sessions`
+- `Chat Name Manager: Apply Codex Alias to Codex Storage`
 - `Chat Name Manager: Register Chat Alias`
 - `Chat Name Manager: Edit Chat Description`
 - `Chat Name Manager: Copy Chat Title`
@@ -32,7 +34,9 @@ Provider rename remains a best-effort adapter. The local alias and description r
 
 ## Codex sessions
 
-In local Codex installs, sessions are stored under `~/.codex/sessions`, and the session picker names are indexed in `~/.codex/session_index.jsonl` with records like:
+In local Codex installs, transcripts are stored under `~/.codex/sessions`, session picker names are indexed in `~/.codex/session_index.jsonl`, and the official VS Code Codex sidebar reads local state through Codex's `state_5.sqlite` thread list.
+
+`session_index.jsonl` records look like:
 
 ```json
 {"id":"...","thread_name":"Criar extensão VSCode para chats","updated_at":"..."}
@@ -40,7 +44,12 @@ In local Codex installs, sessions are stored under `~/.codex/sessions`, and the 
 
 Use `Chat Name Manager: Import Codex Sessions` to load those sessions into this extension's alias view.
 
-Use `Chat Name Manager: Rename Codex Session` to set your own title. The extension always saves its own alias. If you choose `Write with backup`, or enable `chatNameManager.codex.writeSessionIndex`, it also updates `thread_name` in `session_index.jsonl` after creating a `.bak.<timestamp>` backup next to the original file.
+Use `Chat Name Manager: Rename Codex Session` to set your own title. The extension always saves its own alias. If you choose `Write with backup`, or enable `chatNameManager.codex.writeSessionIndex`, it updates both:
+
+- `~/.codex/session_index.jsonl` field `thread_name`.
+- `~/.codex/state_5.sqlite` table `threads`, column `title`, when `chatNameManager.codex.writeStateDb` is enabled.
+
+Both writes create `.bak.<timestamp>` backups first. Use `Chat Name Manager: Apply Codex Alias to Codex Storage` when an alias already exists locally and you only want to push that saved title into Codex storage.
 
 This extension does not edit Codex transcript `.jsonl` files.
 
@@ -79,7 +88,8 @@ Press `F5` in VS Code to launch the Extension Development Host.
 Relevant settings:
 
 - `chatNameManager.codexHome`: path to Codex home. Empty uses `CODEX_HOME` or `~/.codex`.
-- `chatNameManager.codex.writeSessionIndex`: always write Codex session names to `session_index.jsonl` with backup.
+- `chatNameManager.codex.writeSessionIndex`: always write Codex session names to Codex storage with backup instead of asking each time.
+- `chatNameManager.codex.writeStateDb`: include `state_5.sqlite` thread title updates when applying Codex renames.
 
 ## Project layout
 

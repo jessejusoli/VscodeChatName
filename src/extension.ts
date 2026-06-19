@@ -1,9 +1,10 @@
 import * as vscode from 'vscode';
 import { readCodexSessionIndex, renameCodexSessionInIndex } from './codex/sessionIndex';
+import { renameCodexThreadInStateDb } from './codex/stateDb';
 import { ChatAlias, normalizeDescription } from './core/chatAlias';
 import { NameStore } from './core/nameStore';
 import { ProviderAdapter, RenamePayload, buildRenameCommandArgument } from './core/providerAdapter';
-import { loadCodexHome, loadProviderAdapters, shouldWriteCodexSessionIndex } from './config';
+import { loadCodexHome, loadProviderAdapters, shouldWriteCodexSessionIndex, shouldWriteCodexStateDb } from './config';
 import { AliasTreeItem, AliasTreeProvider } from './ui/aliasTree';
 
 export function activate(context: vscode.ExtensionContext): void {
@@ -20,6 +21,9 @@ export function activate(context: vscode.ExtensionContext): void {
     }),
     vscode.commands.registerCommand('chatNameManager.importCodexSessions', async () => {
       await importCodexSessions(store, treeProvider);
+    }),
+    vscode.commands.registerCommand('chatNameManager.applyCodexAlias', async (item?: AliasTreeItem) => {
+      await applyCodexAlias(store, item);
     }),
     vscode.commands.registerCommand('chatNameManager.registerChatAlias', async () => {
       await registerChatAlias(store, treeProvider);
@@ -122,22 +126,36 @@ async function renameCodexSession(store: NameStore, treeProvider: AliasTreeProvi
   treeProvider.refresh();
 
   if (shouldWriteCodexSessionIndex()) {
-    await writeCodexIndexWithUi(codexHome, picked.id, alias.title);
+    await writeCodexStorageWithUi(codexHome, picked.id, alias.title);
     return;
   }
 
   const choice = await vscode.window.showInformationMessage(
-    'Local alias saved. Also update Codex session_index.jsonl so Codex shows this title in its own session list?',
+    'Local alias saved. Also update Codex storage so Codex shows this title in its own session list?',
     'Write with backup',
     'Local only'
   );
 
   if (choice === 'Write with backup') {
-    await writeCodexIndexWithUi(codexHome, picked.id, alias.title);
+    await writeCodexStorageWithUi(codexHome, picked.id, alias.title);
     return;
   }
 
   vscode.window.showInformationMessage(`Codex alias saved locally: ${alias.title}`);
+}
+
+async function applyCodexAlias(store: NameStore, item?: AliasTreeItem): Promise<void> {
+  const alias = item?.alias ?? (await pickAlias(store));
+  if (!alias) {
+    return;
+  }
+
+  if (alias.providerId !== 'codex') {
+    vscode.window.showWarningMessage(`Alias "${alias.title}" is not a Codex session.`);
+    return;
+  }
+
+  await writeCodexStorageWithUi(loadCodexHome(), alias.targetId, alias.title);
 }
 
 async function renameChat(store: NameStore, treeProvider: AliasTreeProvider, item?: AliasTreeItem): Promise<void> {
@@ -329,14 +347,35 @@ async function readCodexSessionsWithUi(codexHome: string) {
   }
 }
 
-async function writeCodexIndexWithUi(codexHome: string, sessionId: string, title: string): Promise<void> {
+async function writeCodexStorageWithUi(codexHome: string, sessionId: string, title: string): Promise<void> {
+  const updated: string[] = [];
+  const failures: string[] = [];
+
   try {
     await renameCodexSessionInIndex(codexHome, sessionId, title);
-    vscode.window.showInformationMessage(`Codex session_index.jsonl updated: ${title}. Reload Codex if the list does not refresh.`);
+    updated.push('session_index.jsonl');
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    vscode.window.showErrorMessage(`Unable to update Codex session index: ${message}`);
+    failures.push(`session_index.jsonl: ${formatError(error)}`);
   }
+
+  if (shouldWriteCodexStateDb()) {
+    try {
+      const result = await renameCodexThreadInStateDb(codexHome, sessionId, title);
+      if (result) {
+        updated.push('state_5.sqlite');
+      }
+    } catch (error) {
+      failures.push(`state_5.sqlite: ${formatError(error)}`);
+    }
+  }
+
+  if (failures.length > 0) {
+    vscode.window.showWarningMessage(`Codex storage partially updated. ${failures.join(' ')}`);
+    return;
+  }
+
+  const targets = updated.length > 0 ? updated.join(', ') : 'local alias only';
+  vscode.window.showInformationMessage(`Codex storage updated (${targets}): ${title}. Reload VS Code/Codex if the list does not refresh.`);
 }
 
 async function pickAlias(store: NameStore): Promise<ChatAlias | undefined> {
@@ -359,6 +398,10 @@ async function pickAlias(store: NameStore): Promise<ChatAlias | undefined> {
   );
 
   return picked?.alias;
+}
+
+function formatError(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
 }
 
 async function tryProviderRename(adapter: ProviderAdapter, payload: RenamePayload): Promise<'renamed' | 'alias-only'> {

@@ -7,7 +7,7 @@ This repository is a VS Code extension named Chat Name Manager.
 - Preserve honest behavior around provider limitations.
 - Keep the local alias registry reliable even when provider integrations fail.
 - Add small tests for deterministic logic.
-- Avoid private VS Code or provider storage mutation.
+- Avoid private VS Code or provider storage mutation, except for the documented Codex local storage write-back with backups.
 
 ## Coding conventions
 

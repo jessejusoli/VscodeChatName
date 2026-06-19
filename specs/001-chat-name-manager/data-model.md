@@ -23,3 +23,10 @@
 - `id`: Codex session UUID.
 - `threadName`: value from `thread_name` in `session_index.jsonl`.
 - `updatedAt`: value from `updated_at` in `session_index.jsonl`.
+
+## CodexStateThread
+
+- `id`: Codex thread UUID in `state_5.sqlite`.
+- `title`: sidebar title target updated by guarded write-back.
+- `preview`: original chat preview, left unchanged.
+- `firstUserMessage`: original first user message, left unchanged.

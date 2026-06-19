@@ -24,3 +24,5 @@ Codex session smoke:
 4. Choose `Local only` and confirm the alias changes.
 5. Repeat and choose `Write with backup`.
 6. Confirm `~/.codex/session_index.jsonl.bak.<timestamp>` was created and `thread_name` changed for the selected id.
+7. Confirm `~/.codex/state_5.sqlite.bak.<timestamp>` was created and `threads.title` changed for the selected id.
+8. Run `Chat Name Manager: Apply Codex Alias to Codex Storage` for an existing local alias and confirm both Codex storage targets match the alias title.

@@ -20,6 +20,8 @@
 - [x] T019 Add Codex session index parser.
 - [x] T020 Add command to import Codex sessions.
 - [x] T021 Add guarded Codex session rename with index backup.
+- [x] T022 Add guarded Codex state database title write with backup.
+- [x] T023 Add command to apply an existing Codex alias to Codex storage.
 
 ## Agent Context
 

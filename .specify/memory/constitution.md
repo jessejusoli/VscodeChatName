@@ -2,7 +2,7 @@
 
 ## Principle 1: Public contracts first
 
-The extension must use VS Code public APIs and documented provider commands only. It must not mutate VS Code internal databases or private extension storage.
+The extension must use VS Code public APIs and documented provider commands first. It must not mutate VS Code internal databases or private extension storage, except for explicitly specified Codex local storage writes that create backups and are triggered by the user.
 
 ## Principle 2: Local alias reliability
 

@@ -2,7 +2,7 @@
   "name": "vscode-chat-name-manager",
   "displayName": "Chat Name Manager",
   "description": "Rename and catalog AI chat sessions in VS Code through provider adapters and a local alias registry.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "local-ai-tools",
   "license": "MIT",
   "engines": {
@@ -16,6 +16,7 @@
     "onCommand:chatNameManager.renameChat",
     "onCommand:chatNameManager.renameCodexSession",
     "onCommand:chatNameManager.importCodexSessions",
+    "onCommand:chatNameManager.applyCodexAlias",
     "onCommand:chatNameManager.registerChatAlias",
     "onCommand:chatNameManager.editChatDescription",
     "onCommand:chatNameManager.copyChatTitle",
@@ -42,6 +43,12 @@
         "title": "Import Codex Sessions",
         "category": "Chat Name Manager",
         "icon": "$(refresh)"
+      },
+      {
+        "command": "chatNameManager.applyCodexAlias",
+        "title": "Apply Codex Alias to Codex Storage",
+        "category": "Chat Name Manager",
+        "icon": "$(save)"
       },
       {
         "command": "chatNameManager.registerChatAlias",
@@ -115,7 +122,12 @@
         "chatNameManager.codex.writeSessionIndex": {
           "type": "boolean",
           "default": false,
-          "description": "When enabled, Rename Codex Session writes the new title to ~/.codex/session_index.jsonl after creating a backup."
+          "description": "When enabled, Rename Codex Session writes the new title to Codex storage after creating backups."
+        },
+        "chatNameManager.codex.writeStateDb": {
+          "type": "boolean",
+          "default": true,
+          "description": "When enabled, applying a Codex rename also updates ~/.codex/state_5.sqlite threads.title after creating a SQLite backup. The official Codex VS Code sidebar reads this state."
         }
       }
     },
@@ -152,9 +164,19 @@
           "command": "chatNameManager.renameCodexSession",
           "when": "view == chatNameManager.aliases",
           "group": "navigation"
+        },
+        {
+          "command": "chatNameManager.applyCodexAlias",
+          "when": "view == chatNameManager.aliases",
+          "group": "navigation"
         }
       ],
       "view/item/context": [
+        {
+          "command": "chatNameManager.applyCodexAlias",
+          "when": "view == chatNameManager.aliases && viewItem == chatAlias",
+          "group": "inline"
+        },
         {
           "command": "chatNameManager.editChatDescription",
           "when": "view == chatNameManager.aliases && viewItem == chatAlias",

@@ -32,3 +32,8 @@ export function shouldWriteCodexSessionIndex(): boolean {
   const config = vscode.workspace.getConfiguration('chatNameManager');
   return config.get<boolean>('codex.writeSessionIndex', false);
 }
+
+export function shouldWriteCodexStateDb(): boolean {
+  const config = vscode.workspace.getConfiguration('chatNameManager');
+  return config.get<boolean>('codex.writeStateDb', true);
+}

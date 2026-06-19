@@ -14,8 +14,10 @@ Local investigation found:
 - `session_meta` includes `id`, `cwd`, `timestamp`, `source`, and `originator`, but no title field.
 - `~/.codex/session_index.jsonl` includes `id`, `thread_name`, and `updated_at`.
 - The installed OpenAI Codex VS Code extension registers a chat session item provider, so the list shown in VS Code is provider-controlled rather than exposed as a public rename API.
+- The provider requests `thread/list` and maps `name || preview` into VS Code `ChatSessionItem.label`.
+- Local `~/.codex/state_5.sqlite` has a `threads` table with `id`, `title`, `preview`, and `first_user_message`. In this environment the sidebar-visible name is backed by `threads.title`, while `session_index.jsonl` alone can be overwritten or ignored by the provider.
 
-Decision: use `session_index.jsonl` as the Codex-specific rename target, but only with backup and explicit opt-in. Do not edit transcript files.
+Decision: use `session_index.jsonl` plus `state_5.sqlite.threads.title` as Codex-specific rename targets, but only with backups and explicit opt-in. Do not edit transcript files.
 
 ## Chat title origin
 
