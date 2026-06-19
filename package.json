@@ -1,0 +1,192 @@
+{
+  "name": "vscode-chat-name-manager",
+  "displayName": "Chat Name Manager",
+  "description": "Rename and catalog AI chat sessions in VS Code through provider adapters and a local alias registry.",
+  "version": "0.1.0",
+  "publisher": "local-ai-tools",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.101.0"
+  },
+  "categories": [
+    "Other",
+    "AI"
+  ],
+  "activationEvents": [
+    "onCommand:chatNameManager.renameChat",
+    "onCommand:chatNameManager.renameCodexSession",
+    "onCommand:chatNameManager.importCodexSessions",
+    "onCommand:chatNameManager.registerChatAlias",
+    "onCommand:chatNameManager.editChatDescription",
+    "onCommand:chatNameManager.copyChatTitle",
+    "onCommand:chatNameManager.deleteChatAlias",
+    "onView:chatNameManager.aliases"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "chatNameManager.renameChat",
+        "title": "Rename AI Chat",
+        "category": "Chat Name Manager",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "chatNameManager.renameCodexSession",
+        "title": "Rename Codex Session",
+        "category": "Chat Name Manager",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "chatNameManager.importCodexSessions",
+        "title": "Import Codex Sessions",
+        "category": "Chat Name Manager",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "chatNameManager.registerChatAlias",
+        "title": "Register Chat Alias",
+        "category": "Chat Name Manager",
+        "icon": "$(tag)"
+      },
+      {
+        "command": "chatNameManager.copyChatTitle",
+        "title": "Copy Chat Title",
+        "category": "Chat Name Manager",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "chatNameManager.editChatDescription",
+        "title": "Edit Chat Description",
+        "category": "Chat Name Manager",
+        "icon": "$(note)"
+      },
+      {
+        "command": "chatNameManager.deleteChatAlias",
+        "title": "Delete Chat Alias",
+        "category": "Chat Name Manager",
+        "icon": "$(trash)"
+      }
+    ],
+    "configuration": {
+      "title": "Chat Name Manager",
+      "properties": {
+        "chatNameManager.providerCommands": {
+          "type": "array",
+          "default": [],
+          "description": "Optional provider adapters. Each item can call a VS Code command exposed by a chat provider to rename the active chat.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "label",
+              "renameCommand"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Stable provider id, for example copilot, codex, claude."
+              },
+              "label": {
+                "type": "string",
+                "description": "Human-readable provider label."
+              },
+              "renameCommand": {
+                "type": "string",
+                "description": "VS Code command id invoked for rename."
+              },
+              "argumentMode": {
+                "type": "string",
+                "enum": [
+                  "title",
+                  "object"
+                ],
+                "default": "title",
+                "description": "Pass either the title string or an object with title, providerId, and targetId."
+              }
+            }
+          }
+        },
+        "chatNameManager.codexHome": {
+          "type": "string",
+          "default": "",
+          "description": "Codex home directory. Empty means CODEX_HOME or ~/.codex."
+        },
+        "chatNameManager.codex.writeSessionIndex": {
+          "type": "boolean",
+          "default": false,
+          "description": "When enabled, Rename Codex Session writes the new title to ~/.codex/session_index.jsonl after creating a backup."
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "chatNameManager",
+          "title": "Chat Names",
+          "icon": "resources/activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "chatNameManager": [
+        {
+          "id": "chatNameManager.aliases",
+          "name": "Aliases"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "chatNameManager.registerChatAlias",
+          "when": "view == chatNameManager.aliases",
+          "group": "navigation"
+        },
+        {
+          "command": "chatNameManager.importCodexSessions",
+          "when": "view == chatNameManager.aliases",
+          "group": "navigation"
+        },
+        {
+          "command": "chatNameManager.renameCodexSession",
+          "when": "view == chatNameManager.aliases",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "chatNameManager.editChatDescription",
+          "when": "view == chatNameManager.aliases && viewItem == chatAlias",
+          "group": "inline"
+        },
+        {
+          "command": "chatNameManager.copyChatTitle",
+          "when": "view == chatNameManager.aliases && viewItem == chatAlias",
+          "group": "inline"
+        },
+        {
+          "command": "chatNameManager.deleteChatAlias",
+          "when": "view == chatNameManager.aliases && viewItem == chatAlias",
+          "group": "inline"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "watch": "tsc -watch -p .",
+    "test": "vitest run",
+    "package": "npm run compile && vsce package --no-dependencies --allow-missing-repository"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.3",
+    "@types/vscode": "^1.101.0",
+    "@vscode/vsce": "^3.4.2",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  },
+  "overrides": {
+    "esbuild": "^0.28.1"
+  }
+}

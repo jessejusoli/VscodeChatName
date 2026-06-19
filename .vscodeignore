@@ -1,0 +1,15 @@
+.agents/**
+.github/**
+.specify/**
+.vscode/**
+ai/**
+specs/**
+src/**
+node_modules/**
+*.vsix
+package-lock.json
+tsconfig.json
+vitest.config.ts
+dist/**/*.map
+dist/**/*.test.js
+dist/**/*.test.js.map
