@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Release downloads
+    url: https://github.com/jessejusoli/VscodeChatName/releases
+    about: Download the latest VSIX package.

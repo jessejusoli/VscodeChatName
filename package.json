@@ -2,9 +2,18 @@
   "name": "vscode-chat-name-manager",
   "displayName": "Chat Name Manager",
   "description": "Rename and catalog AI chat sessions in VS Code through provider adapters and a local alias registry.",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "publisher": "local-ai-tools",
+  "author": "Jesse Jusoli",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jessejusoli/VscodeChatName.git"
+  },
+  "homepage": "https://github.com/jessejusoli/VscodeChatName#readme",
+  "bugs": {
+    "url": "https://github.com/jessejusoli/VscodeChatName/issues"
+  },
   "engines": {
     "vscode": "^1.101.0"
   },
@@ -12,6 +21,20 @@
     "Other",
     "AI"
   ],
+  "keywords": [
+    "ai",
+    "chat",
+    "codex",
+    "copilot",
+    "claude",
+    "vscode-extension",
+    "productivity",
+    "aliases"
+  ],
+  "galleryBanner": {
+    "color": "#0F172A",
+    "theme": "dark"
+  },
   "activationEvents": [
     "onCommand:chatNameManager.renameChat",
     "onCommand:chatNameManager.renameCodexSession",
@@ -199,6 +222,7 @@
     "compile": "tsc -p .",
     "watch": "tsc -watch -p .",
     "test": "vitest run",
+    "validate": "npm run compile && npm test",
     "package": "npm run compile && vsce package --no-dependencies --allow-missing-repository"
   },
   "devDependencies": {
